@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🌱さん💜さん1期生関係リスト</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f1e9;--fg:#2b2620;--card:#fffdf8;--line:#ddd3c3;--wood:#8a6a48;--acc:#c0392b;--mut:#7a7166}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1915;--fg:#eee6d9;--card:#27231e;--line:#3d372f;--wood:#6b4f34;--acc:#e0644f;--mut:#a39a8c}}
+:root[data-theme="dark"]{--bg:#1c1915;--fg:#eee6d9;--card:#27231e;--line:#3d372f;--wood:#6b4f34;--acc:#e0644f;--mut:#a39a8c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+input,textarea,button{font:inherit;color:inherit}
+select{font:inherit;color:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+input,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+textarea{resize:vertical;min-height:64px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.chip{padding:3px 10px;font-size:13px;border-radius:99px}
+.chip.on{background:var(--fg);color:var(--bg)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.shelf{display:flex;flex-wrap:wrap;gap:20px 6px;align-items:flex-end;padding:0 10px;min-height:170px;
+background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 150px,var(--wood) 150px,var(--wood) 158px,transparent 158px,transparent 170px)}
+.spine{height:150px;border:0;border-radius:3px 3px 0 0;padding:8px 0;color:#fff;writing-mode:vertical-rl;font-size:13px;font-weight:600;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;box-shadow:inset -3px 0 0 rgba(0,0,0,.18);transition:transform .15s}
+.spine:hover,.spine.sel{transform:translateY(-8px)}
+.spine.sel{outline:2px solid var(--fg)}
+.gh{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 8px}
+.gh:first-of-type{margin-top:0}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-right:4px}
+a.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;margin-right:6px}
+.count{color:var(--mut);font-size:13px;margin:0 0 6px}
+#status{color:var(--acc);font-size:13px;margin:0 0 10px;min-height:1em}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 🌱さん💜さん1期生関係リスト</h1>
+<p class="sub">みんなで同じ一覧を見て、追加・編集できます。変更はすぐ全員に反映されます。</p>
+<p id="status"></p>
+<input id="q" placeholder="🔍 タイトル・タグ・メモ・チャンネルで検索">
+<div class="chips" id="chips"></div>
+<div id="legend" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-6px 0 12px"></div>
+<div class="card" id="detail" style="display:none;margin-top:4px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><p class="count" id="count" style="margin:0"></p><select id="sort" style="width:auto;margin:0"><option value="new">自分の並び順</option><option value="old">古い順</option><option value="title">タイトル順</option><option value="kind">種類順</option></select></div>
+<div id="shelf"></div>
+<div class="card" id="wiki" style="margin-top:24px"><div class="gh" style="margin:0 0 10px">📖 非公式wiki</div><div id="wikiRows"></div></div>
+<div class="card" id="form" style="margin-top:24px">
+  <input id="url" placeholder="YouTubeのURL（動画・再生リスト・チャンネルどれでも）">
+  <div class="row"><input id="title" placeholder="タイトル（必須）"><input id="tags" placeholder="タグ（カンマ区切り 例: 料理,レシピ）"><select id="kind"><option value="">種類：自動判定</option><option value="video">動画</option><option value="playlist">再生リスト</option><option value="channel">チャンネル</option></select></div>
+  <textarea id="memo" placeholder="メモ（任意）"></textarea>
+  <button class="p" id="save">本棚に追加</button> <button id="cancel" style="display:none">編集をやめる</button>
+  <details style="margin-top:10px"><summary>まとめて追加 / 書き出し</summary>
+    <p class="sub" style="margin:8px 0 4px">1行に1本：「URL タイトル」の形式で貼り付けます。</p>
+    <textarea id="bulk" placeholder="https://youtu.be/xxxx 動画のタイトル"></textarea>
+    <div class="row" style="gap:6px"><button id="bulkAdd" style="flex:0 0 auto">まとめて追加</button><button id="exp" style="flex:0 0 auto">JSONを書き出す</button></div>
+  </details>
+</div>
+
+</main>
+<script>
+let GRDEF=[],db=null,docs={},items=[],sel=null,tagF='',kindF='',editId=null,canWrite=true;
+const KN={video:'動画',playlist:'再生リスト',channel:'チャンネル'};
+const RULES=[['将棋','#f6f6f2','#222'],['麻雀','#1c3f94','#fff'],['渋谷ハジメ','#8fd21a','#1e2b00'],['静凛|しずりん','#7b3fa0','#fff']];
+const KCOL={playlist:['#a9d3f5','#10263a'],video:['#d9c6f2','#2a1a40'],channel:['#e08a2e','#2b1600']};
+const BLUE=['麻雀コラボ','２分の1期生麻雀','2分の1期生麻雀','二分の一期生麻雀','たるこふ'];
+const CHAN=['vtuber渋谷ハジメ切り抜き'];
+const CAT=['1期生','深夜三傑','箱内企画','GTA','コメント','ソロ配信','麻雀'];
+const CATRE={'GTA':/GTA|グラセフ|すとぐら|ストグラ/,'コメント':/コメ/,'1期生':/[1１一]期生/,'深夜三傑':/深夜三傑/,'麻雀':/麻雀|雀魂/};
+const catOf=i=>CAT.find(c=>i.g.includes(c)||(CATRE[c]&&CATRE[c].test(i.t)));
+const HIDE=['コーヤン一門'];
+const hid=i=>HIDE.some(w=>i.t.includes(w))||(kindOf(i)==='channel'&&['将棋','麻雀'].includes(ruleKey(i)));
+function look(i){if(CHAN.some(w=>i.t.includes(w)))return KCOL.channel;if(BLUE.some(w=>i.t.includes(w)))return KCOL.playlist;const s=i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c;for(const r of RULES)if(r[0].split('|').some(w=>s.includes(w)))return[r[1],r[2]];return KCOL[kindOf(i)]}
+function ruleKey(i){if(CHAN.some(w=>i.t.includes(w))||BLUE.some(w=>i.t.includes(w)))return null;const s=i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c;for(const r of RULES)if(r[0].split('|').some(w=>s.includes(w)))return r[0];return null}
+const kindOf=i=>i.k||(/youtube\.com\/(@|channel\/|c\/|user\/)/.test(i.u)?'channel':/[?&]list=/.test(i.u)?'playlist':'video');
+const $=id=>document.getElementById(id);
+const say=m=>{$('status').textContent=m||''};
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const uid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const tagsOf=s=>(s||'').split(/[,、]/).map(t=>t.trim()).filter(Boolean);
+
+function rebuild(){
+  items=[];
+  for(const dk of Object.keys(docs))for(const id of Object.keys(docs[dk])){
+    const v=docs[dk][id];
+    if(v&&typeof v==='object'&&v.t&&!v.del)items.push({id,dk,t:v.t,u:v.u||'',g:v.g||[],m:v.m||'',c:v.c||'',o:v.o||0,k:v.k||''});
+  }
+  items.sort((a,b)=>a.o-b.o);
+  if(sel&&!items.some(i=>i.id===sel))sel=null;
+  render();
+}
+async function put(dk,patch){
+  if(!db){say('共有データに接続できません');return false}
+  try{await db.doc('chunks/'+dk).update(patch);say('');return true}
+  catch(e){say('保存できませんでした（編集権限が必要です）: '+(e&&e.code||'error'));return false}
+}
+$('save').onclick=async()=>{
+  const k=$('kind').value,u=$('url').value.trim(),t=$('title').value.trim(),g=tagsOf($('tags').value),m=$('memo').value.trim();
+  if(!t){alert('タイトルを入力してください');return}
+  if(editId){const it=items.find(i=>i.id===editId);if(it)await put(it.dk,{[it.id]:{t,u,g,m,c:it.c,o:it.o,k}})}
+  else await put('cnew',{[uid()]:{t,u,g,m,c:'',o:-Date.now(),k}});
+  resetForm();
+};
+$('cancel').onclick=resetForm;
+function resetForm(){editId=null;['url','title','tags','memo','kind'].forEach(k=>$(k).value='');$('save').textContent='本棚に追加';$('cancel').style.display='none'}
+$('bulkAdd').onclick=async()=>{
+  const patch={};let n=0,t0=Date.now();
+  $('bulk').value.split('\n').forEach(l=>{
+    const m=l.trim().match(/^(https?:\/\/\S+)\s*(.*)$/);
+    if(m){patch[uid()+n]={t:m[2].trim()||m[1],u:m[1],g:[],m:'',c:'',o:-(t0+n)};n++}
+  });
+  if(n&&await put('cnew',patch)){$('bulk').value='';say(n+'件追加しました')}
+};
+$('exp').onclick=()=>{$('bulk').value=JSON.stringify(items.map(i=>({title:i.t,url:i.u,tags:i.g,memo:i.m,channel:i.c})));$('bulk').select()};
+$('q').oninput=render;
+$('sort').onchange=render;
+[...RULES.filter(r=>r[0]!=='将棋').map(r=>[r[0].replace('|','・'),r[1]]),['再生リスト',KCOL.playlist[0]],['動画',KCOL.video[0]],['チャンネル',KCOL.channel[0]]].forEach(([n,c])=>{const s=document.createElement('span'),d=document.createElement('i');d.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;border:1px solid rgba(0,0,0,.3);background:'+c;s.appendChild(d);s.appendChild(document.createTextNode(n));$('legend').appendChild(s)});
+
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const all=[...new Set(items.flatMap(i=>i.g))];
+  const chips=$('chips');chips.textContent='';
+  ['','video','playlist','channel'].forEach(k=>{
+    const b=document.createElement('button');b.className='chip'+(k===kindF?' on':'');b.textContent=k?KN[k]:'種類:すべて';if(k)b.style.borderLeft='8px solid '+KCOL[k][0];
+    b.onclick=()=>{kindF=k;render()};chips.appendChild(b);
+  });
+  if(all.length)['',...all].forEach(t=>{
+    const b=document.createElement('button');b.className='chip'+(t===tagF?' on':'');b.textContent=t||'タグ:すべて';
+    b.onclick=()=>{tagF=t;render()};chips.appendChild(b);
+  });
+  const list=items.filter(i=>!hid(i)&&(!tagF||i.g.includes(tagF))&&(!kindF||kindOf(i)===kindF)&&(!q||(i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c).toLowerCase().includes(q)));
+  const sv=$('sort').value;
+  if(sv==='old')list.sort((a,b)=>b.o-a.o);
+  else if(sv==='title')list.sort((a,b)=>a.t.localeCompare(b.t,'ja'));
+  else if(sv==='kind')list.sort((a,b)=>kindOf(a).localeCompare(kindOf(b))||a.o-b.o);
+  const filtering=!!(q||tagF||kindF);
+  const shown=list.find(i=>i.id===sel)||(filtering?list[0]:null);
+  $('count').textContent=list.length+' / '+items.filter(i=>!hid(i)).length+' 冊';
+  const root=$('shelf');root.textContent='';
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent=items.length?'見つかりませんでした':'読み込み中、またはまだ本がありません。';root.appendChild(d)}
+  const isCh=i=>kindOf(i)==='channel',rk=i=>ruleKey(i);
+  const GR=[['渋谷ハジメ・静凛・セピアストのチャンネル',i=>isCh(i)&&(rk(i)==='渋谷ハジメ'||rk(i)==='静凛|しずりん'||i.t.includes('セピアスト'))],['将棋・麻雀のチャンネル',i=>isCh(i)&&(rk(i)==='将棋'||rk(i)==='麻雀')],['その他のチャンネル',isCh],...CAT.map(c=>[c,i=>catOf(i)===c]),['その他の動画・再生リスト',()=>true]].map(g=>[g[0],g[1],[]]);
+  GRDEF=GR;
+  list.forEach(i=>{GR.find(g=>g[1](i))[2].push(i)});
+  GR.forEach(([name,,arr])=>{
+    if(!arr.length)return;
+    const gh=document.createElement('div');gh.className='gh';gh.textContent=name+'（'+arr.length+'）';root.appendChild(gh);
+    const shelf=document.createElement('div');shelf.className='shelf';root.appendChild(shelf);
+    arr.forEach(i=>{
+      const h=hash(i.t),b=document.createElement('button');
+      b.className='spine'+(shown&&i.id===shown.id?' sel':'');
+      b.style.width=(34+h%18)+'px';{const c=look(i);b.style.background=c[0];b.style.color=c[1];b.style.border='1px solid rgba(0,0,0,.28)'}
+      b.textContent=(isCh(i)?'📺 ':'')+i.t;b.title=i.t;b.onclick=()=>{sel=i.id;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
+      shelf.appendChild(b);
+    });
+  });
+  $('form').style.display=canWrite?'block':'none';
+  detail(shown);
+}
+async function mv(it,how){
+  if($('sort').value!=='new')$('sort').value='new';
+  const g=GRDEF.find(x=>x[1](it));
+  const mem=items.filter(i=>!hid(i)&&GRDEF.find(x=>x[1](i))===g).sort((a,b)=>a.o-b.o);
+  const k=mem.findIndex(i=>i.id===it.id),full=(i,o)=>({t:i.t,u:i.u,g:i.g,m:i.m,c:i.c,o,k:i.k});
+  if(how==='top'){if(k>0)await put(it.dk,{[it.id]:full(it,mem[0].o-1)});return}
+  if(how==='end'){if(k<mem.length-1)await put(it.dk,{[it.id]:full(it,mem[mem.length-1].o+1)});return}
+  const t=mem[k+(how==='l'?-1:1)];if(!t)return;
+  if(t.dk===it.dk)await put(it.dk,{[it.id]:full(it,t.o),[t.id]:full(t,it.o)});
+  else{await put(it.dk,{[it.id]:full(it,t.o)});await put(t.dk,{[t.id]:full(t,it.o)})}
+}
+let wiki={h:'',s:''};
+const okUrl=u=>/^https?:\/\/\S+$/.test(u||'');
+function renderWiki(){
+  $('wiki').style.display=(canWrite||okUrl(wiki.h)||okUrl(wiki.s))?'block':'none';
+  const box=$('wikiRows');box.textContent='';
+  [['h','渋谷ハジメさん'],['s','静凛さん']].forEach(([k,name])=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px';
+    const lb=document.createElement('strong');lb.style.minWidth='7em';lb.textContent=name;row.appendChild(lb);
+    if(okUrl(wiki[k])){const a=document.createElement('a');a.className='btn';a.style.margin='0';a.href=wiki[k];a.target='_blank';a.rel='noopener noreferrer';a.textContent='📖 wikiを開く';row.appendChild(a)}
+    else{const s=document.createElement('span');s.style.color='var(--mut)';s.textContent='未登録';row.appendChild(s)}
+    if(canWrite&&db){
+      const inp=document.createElement('input');inp.placeholder='wikiのURLを貼り付け';inp.value=wiki[k]||'';inp.style.cssText='flex:1 1 220px;margin:0';
+      const sv=document.createElement('button');sv.textContent='保存';
+      sv.onclick=async()=>{const v=inp.value.trim();if(v&&!okUrl(v)){alert('http(s)から始まるURLを入れてください');return}
+        try{await db.doc('meta/wiki').set(Object.assign({},wiki,{[k]:v}));say('')}catch(e){say('保存できませんでした（編集権限が必要です）')}};
+      row.appendChild(inp);row.appendChild(sv);
+    }
+    box.appendChild(row);
+  });
+}
+function detail(it){
+  const box=$('detail');
+  if(!it){box.style.display='none';return}
+  box.style.display='block';box.textContent='';
+  const mk=(tag,css,txt)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt)e.textContent=txt;box.appendChild(e);return e};
+  mk('h2','font-size:17px;margin:0 0 8px',it.t);
+  const tg=mk('div','margin-bottom:8px');
+  {const ks=document.createElement('span');ks.className='tag';ks.textContent=KN[kindOf(it)];ks.style.borderLeft='6px solid '+KCOL[kindOf(it)][0];tg.appendChild(ks)}
+  it.g.forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tg.appendChild(s)});
+  if(it.c)mk('p','margin:0 0 6px;color:var(--mut)','📺 '+it.c);
+  if(it.m)mk('p','margin:0 0 10px;white-space:pre-wrap',it.m);
+  if(/^https?:\/\//.test(it.u)){const a=mk('a','','▶ 再生（YouTubeで開く）');a.className='btn';a.href=it.u;a.target='_blank';a.rel='noopener noreferrer'}
+  if(!canWrite)return;
+  const e=mk('button','margin-right:6px','編集');
+  e.onclick=()=>{editId=it.id;$('url').value=it.u;$('title').value=it.t;$('tags').value=it.g.join(',');$('memo').value=it.m;$('kind').value=it.k;$('save').textContent='変更を保存';$('cancel').style.display='inline-block';$('form').scrollIntoView({behavior:'smooth'})};
+  const d=mk('button','','本棚から外す');
+  d.onclick=async()=>{if(confirm('「'+it.t+'」を削除しますか？（全員の一覧から消えます）'))await put(it.dk,{[it.id]:{del:true}})};
+  mk('div','height:0');
+  const mb=(txt,how)=>{const b=mk('button','margin:8px 6px 0 0',txt);b.onclick=()=>mv(it,how)};
+  mb('⏮ 先頭へ','top');mb('◀ 左へ','l');mb('右へ ▶','r');mb('末尾へ ⏭','end');
+}
+(async()=>{
+  render();renderWiki();
+  if(!window.claude){say('共有データに接続できません（このページはプラットフォーム上で開いてください）');return}
+  const user=await claude.use('user');
+  try{if(user){canWrite=(await user.can('data.write'))!==false}}catch(e){}
+  if(!canWrite)say('閲覧のみのモードです（編集するには編集権限が必要です）');
+  db=await claude.use('db');
+  if(!db){say('共有データに接続できません');return}
+  db.doc('meta/wiki').onSnapshot(s=>{wiki=Object.assign({h:'',s:''},(s&&s.data&&s.data())||{});renderWiki()},()=>{});
+  db.collection('chunks').onSnapshot(s=>{docs={};s.docs.forEach(d=>{docs[d.id]=d.data()||{}});rebuild()},e=>say('読み込みエラー: '+(e&&e.code||'')));
+  render();
+})();
+</script>
+</body>
+</html>
